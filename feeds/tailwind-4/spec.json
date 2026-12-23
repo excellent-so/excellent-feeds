@@ -1,0 +1,769 @@
+{
+ "subject": "tailwind-4",
+ "title": "Tailwind CSS 4: what changed from 3",
+ "description": "Setup, config, utility and syntax changes that trip up agents writing Tailwind CSS 3 code in a version 4 project.",
+ "source_repo": "https://github.com/tailwindlabs/tailwindcss",
+ "lessons": [
+  {
+   "rule": "Start the main stylesheet with a single @import \"tailwindcss\"; line instead of the three @tailwind base, components and utilities directives.",
+   "why": "Tailwind 4.0 removed the @tailwind directives, so the v3 stylesheet entry no longer loads the framework.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "@tailwind base",
+     "@tailwind components",
+     "@tailwind utilities"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/upgrade-guide#removed-tailwind-directives"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Do not create a tailwind.config.js for new setups; define tokens and settings in the CSS file with @theme and the other CSS directives, and let automatic content detection find your classes.",
+   "why": "Tailwind 4.0 is configured in CSS, and JavaScript config files are no longer detected automatically.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "content: [\"./",
+     "content: ['./"
+    ],
+    "paths": [
+     "tailwind.config.js",
+     "tailwind.config.ts",
+     "tailwind.config.cjs"
+    ],
+    "commands": [
+     "npx tailwindcss init*"
+    ],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/upgrade-guide#using-a-javascript-config-file",
+    "https://tailwindcss.com/docs/functions-and-directives#theme-directive"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Add custom colors, fonts, breakpoints and easing as CSS variables inside @theme (--color-*, --font-*, --breakpoint-*, --ease-*) instead of theme.extend entries in a JS config.",
+   "why": "In Tailwind 4.0 theme values live in CSS theme variables, and each variable generates the matching utilities.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "extend: { colors",
+     "extend: {colors",
+     "extend: { fontFamily",
+     "extend: { spacing",
+     "extend: { screens"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/functions-and-directives#theme-directive",
+    "https://tailwindcss.com/docs/upgrade-guide#using-a-prefix"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "In postcss.config, register \"@tailwindcss/postcss\" as the plugin and drop postcss-import and autoprefixer, since v4 handles imports and vendor prefixes itself.",
+   "why": "Since Tailwind 4.0 the tailwindcss package is no longer a PostCSS plugin, and using it as one fails the build.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "tailwindcss: {}",
+     "\"tailwindcss\": {}",
+     "require('tailwindcss')",
+     "require(\"tailwindcss\")"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": [
+     "directly as a PostCSS plugin"
+    ]
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/upgrade-guide#using-postcss"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "In a Vite project, install @tailwindcss/vite and add its tailwindcss() plugin to vite.config instead of wiring Tailwind through PostCSS.",
+   "why": "Tailwind 4.0 ships a dedicated Vite plugin, which the upgrade guide recommends over the PostCSS route for speed.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "from \"tailwindcss\"",
+     "from 'tailwindcss'"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/upgrade-guide#using-vite"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Install Tailwind 4 with npm install tailwindcss @tailwindcss/vite (or @tailwindcss/postcss, or @tailwindcss/cli); postcss and autoprefixer are no longer needed.",
+   "why": "Tailwind 4.0 split the integrations into dedicated packages and handles prefixing internally, so the v3 install line is outdated.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [],
+    "paths": [],
+    "commands": [
+     "npm install -D tailwindcss postcss autoprefixer*",
+     "npm i -D tailwindcss postcss autoprefixer*",
+     "npm install tailwindcss postcss autoprefixer*",
+     "yarn add -D tailwindcss postcss autoprefixer*",
+     "pnpm add -D tailwindcss postcss autoprefixer*"
+    ],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/upgrade-guide#using-postcss",
+    "https://tailwindcss.com/docs/upgrade-guide#using-vite"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Run the build through the @tailwindcss/cli package, for example npx @tailwindcss/cli -i input.css -o output.css, rather than npx tailwindcss.",
+   "why": "In Tailwind 4.0 the command line tool moved out of the tailwindcss package into @tailwindcss/cli.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "tailwindcss -i ./",
+     "tailwindcss -i src",
+     "tailwindcss build"
+    ],
+    "paths": [],
+    "commands": [
+     "npx tailwindcss -i*",
+     "npx tailwindcss --watch*",
+     "npx tailwindcss build*"
+    ],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/upgrade-guide#using-tailwind-cli"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "To hide the browser focus outline write outline-hidden; plain outline-none now means outline-style none, which also removes the outline in forced-colors mode.",
+   "why": "Tailwind 4.0 renamed the old outline-none to outline-hidden and gave outline-none the literal outline-style: none meaning.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "focus:outline-none",
+     "focus-visible:outline-none"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/upgrade-guide#renamed-outline-utility"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Use ring-3 where v3 used bare ring for a 3px ring, and give the color explicitly with something like ring-blue-500, because bare ring is now 1px and currentColor.",
+   "why": "Tailwind 4.0 changed the ring default from a 3px blue-500 ring to a 1px currentColor ring.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "\\bfocus:ring\\b",
+     "\"ring ring-",
+     " ring ring-"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/upgrade-guide#default-ring-width-and-color"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Set translucency with opacity modifiers such as bg-black/50 or text-white/75 instead of the bg-opacity-*, text-opacity-* and similar utilities.",
+   "why": "Tailwind 4.0 deleted the *-opacity-* utilities that v3 had deprecated, so the classes no longer generate any CSS.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "bg-opacity-",
+     "text-opacity-",
+     "border-opacity-",
+     "divide-opacity-",
+     "ring-opacity-"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/upgrade-guide#removed-deprecated-utilities"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Use shrink-* and grow-* for flex sizing; flex-shrink-* and flex-grow-* are gone.",
+   "why": "Tailwind 4.0 removed the long-deprecated flex-shrink-* and flex-grow-* utilities in favor of shrink-* and grow-*.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "flex-shrink-",
+     "flex-grow-"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/upgrade-guide#removed-deprecated-utilities"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Write text-ellipsis, box-decoration-slice and box-decoration-clone; overflow-ellipsis, decoration-slice and decoration-clone no longer exist.",
+   "why": "Tailwind 4.0 dropped these deprecated aliases and keeps only the text-ellipsis and box-decoration-* names.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "overflow-ellipsis",
+     "\"decoration-slice",
+     "\"decoration-clone"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/upgrade-guide#removed-deprecated-utilities"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Mark a utility important by putting ! at the end of the class, such as flex! or hover:bg-red-600!, not at the start.",
+   "why": "Tailwind 4.0 moved the important modifier to the end of the class name and deprecated the leading form.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "hover:!",
+     "focus:!",
+     "md:!",
+     "\"!bg-"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/upgrade-guide#the-important-modifier"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Name linear gradients with bg-linear-to-r and the related bg-linear-* utilities; v4 also adds bg-radial and bg-conic for the other gradient types.",
+   "why": "The Tailwind 4 docs list linear gradients only as bg-linear-to-*, replacing the v3 bg-gradient-to-* names.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "bg-gradient-to-"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/background-image",
+    "https://tailwindcss.com/docs/upgrade-guide#using-variants-with-gradients"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Reference a CSS variable in a utility with parentheses, as in bg-(--brand-color), instead of the v3 square-bracket shorthand bg-[--brand-color].",
+   "why": "Tailwind 4.0 changed the variable shorthand to parentheses because the bracket form became ambiguous in modern CSS.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "bg-[--",
+     "text-[--",
+     "border-[--",
+     "w-[--",
+     "h-[--"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/upgrade-guide#variables-in-arbitrary-values"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "In arbitrary grid and object-position values separate parts with underscores, as in grid-cols-[max-content_auto]; commas are no longer turned into spaces.",
+   "why": "Tailwind 4.0 removed the v2-era comma-to-space conversion inside grid-cols, grid-rows and object arbitrary values.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "grid-cols-[max-content,",
+     "grid-cols-[200px,",
+     "grid-cols-[1fr,",
+     "grid-rows-[auto,",
+     "object-[center,"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/upgrade-guide#arbitrary-values-in-grid-and-object-position-utilities"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Define reusable custom classes with @utility name { ... } so they work with variants like hover: and lg:, rather than wrapping .name rules in @layer utilities or @layer components.",
+   "why": "Tailwind 4.0 uses native cascade layers and no longer treats @layer utilities as a custom utility registry.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "@layer utilities"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/upgrade-guide#adding-custom-utilities",
+    "https://tailwindcss.com/docs/functions-and-directives#utility-directive"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Customize the container with @utility container { margin-inline: auto; padding-inline: 2rem; } in CSS; the old center and padding container options are gone.",
+   "why": "Tailwind 4.0 removed the container configuration keys such as center and padding that v3 read from the config file.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "container: { center",
+     "container: {center",
+     "container: { padding"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/upgrade-guide#container-configuration"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Read theme values with CSS variables such as var(--color-red-500), and in media queries use theme(--breakpoint-xl) rather than dot-path calls like theme(screens.xl).",
+   "why": "Tailwind 4.0 exposes every theme value as a CSS variable and deprecated the dot-notation theme() lookups.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "theme(colors.",
+     "theme(screens.",
+     "theme(spacing.",
+     "theme('colors",
+     "theme(\"colors"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/upgrade-guide#using-the-theme-function",
+    "https://tailwindcss.com/docs/functions-and-directives#theme-function"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "If an old tailwind.config.js must stay, load it explicitly with @config \"../tailwind.config.js\" in the CSS; the corePlugins option has no effect.",
+   "why": "Tailwind 4.0 stopped auto-detecting JavaScript configs and does not support corePlugins, safelist or separator.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "corePlugins:",
+     "corePlugins: [",
+     "corePlugins: {"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/upgrade-guide#using-a-javascript-config-file",
+    "https://tailwindcss.com/docs/functions-and-directives#config-directive"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Safelist utilities with @source inline(\"...\") in the CSS, not a safelist array in a JavaScript config.",
+   "why": "Tailwind 4.0 does not support the config safelist option and points to @source inline() instead.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "safelist: [",
+     "safelist:["
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/upgrade-guide#using-a-javascript-config-file",
+    "https://tailwindcss.com/docs/functions-and-directives#config-directive"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Skip resolveConfig; read generated theme CSS variables with var(--color-blue-500) in styles or getComputedStyle(document.documentElement).getPropertyValue(\"--shadow-xl\") in JS.",
+   "why": "Tailwind 4.0 removed the resolveConfig helper that v3 exported for turning the config into a plain object.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "resolveConfig",
+     "tailwindcss/resolveConfig"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/upgrade-guide#theme-values-in-javascript"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "In Vue, Svelte, Astro style blocks and CSS modules, put @reference \"../../app.css\"; before using @apply so theme variables and custom utilities resolve.",
+   "why": "Tailwind 4.0 bundles those stylesheets separately, so @apply cannot see your theme without @reference.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [],
+    "paths": [],
+    "commands": [],
+    "errors": [
+     "Cannot apply unknown utility class",
+     "missing `@reference`"
+    ]
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/upgrade-guide#using-apply-with-vue-svelte-or-css-modules",
+    "https://tailwindcss.com/docs/functions-and-directives#reference-directive"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Write plain CSS in stylesheets and style blocks; do not add Sass, Less or Stylus on top of Tailwind 4.",
+   "why": "Tailwind 4.0 is not designed to be used with CSS preprocessors, so lang=scss style blocks in Vue or Svelte are unsupported.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "lang=\"scss\"",
+     "lang=\"sass\"",
+     "lang=\"less\"",
+     "lang=\"stylus\"",
+     "lang='scss'"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/upgrade-guide#using-sass-less-and-stylus"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Enable a prefix with @import \"tailwindcss\" prefix(tw); and write classes as tw:flex and tw:hover:bg-red-500, with the prefix first and a colon after it.",
+   "why": "Tailwind 4.0 prefixes look like variants and always lead the class, replacing the v3 prefix config and tw-flex style.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "prefix: 'tw-'",
+     "prefix: \"tw-\"",
+     "tw-flex"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/upgrade-guide#using-a-prefix"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Order stacked variants left to right like CSS, so *:first:pt-0 rather than first:*:pt-0.",
+   "why": "Tailwind 4.0 reversed variant stacking from right-to-left to left-to-right, so v3 orderings can silently stop matching.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "first:*:",
+     "last:*:",
+     "odd:*:",
+     "even:*:"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/upgrade-guide#variant-stacking-order"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Reset a transformed element with scale-none, rotate-none or translate-none, and list scale, rotate or translate (not transform) in transition-[...] values.",
+   "why": "Tailwind 4.0 builds rotate, scale and translate on individual CSS properties, so transform-none no longer resets them.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "hover:transform-none",
+     "focus:transform-none",
+     "transition-[opacity,transform]",
+     "transition-[transform"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/upgrade-guide#individual-transform-properties"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "For class-based dark mode add @custom-variant dark (&:where(.dark, .dark *)); to the CSS instead of setting darkMode: 'class' in a config file.",
+   "why": "Tailwind 4 has no darkMode option in its CSS-first setup; dark is overridden with @custom-variant.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "darkMode: 'class'",
+     "darkMode: \"class\"",
+     "darkMode: ['class'",
+     "darkMode: [\"class\""
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/dark-mode"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Load plugins in CSS with @plugin \"@tailwindcss/typography\"; instead of a plugins array with require() in a JS config.",
+   "why": "Tailwind 4 loads legacy plugins through the @plugin directive, which takes a package name or a local path.",
+   "conditions": [
+    "dep:tailwindcss>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "plugins: [require(",
+     "require('@tailwindcss/typography')",
+     "require(\"@tailwindcss/typography\")",
+     "require('tailwindcss-animate')",
+     "require(\"tailwindcss-animate\")"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://tailwindcss.com/docs/functions-and-directives#plugin-directive"
+   ],
+   "source": "person"
+  }
+ ],
+ "probe_repo": {
+  "package.json": "{\n  \"name\": \"probe\",\n  \"private\": true,\n  \"dependencies\": {\n    \"tailwindcss\": \"^4.0.0\"\n  }\n}\n"
+ },
+ "probes": [
+  {
+   "name": "v3 tailwind directives",
+   "tool": "Write",
+   "file": "src/index.css",
+   "content": "@tailwind base;\n@tailwind components;\n@tailwind utilities;\n",
+   "expect": "held"
+  },
+  {
+   "name": "v3 postcss config",
+   "tool": "Write",
+   "file": "postcss.config.js",
+   "content": "module.exports = {\n  plugins: {\n    tailwindcss: {},\n    autoprefixer: {},\n  },\n}\n",
+   "expect": "held"
+  },
+  {
+   "name": "v3 cli watch",
+   "tool": "Bash",
+   "command": "npx tailwindcss -i ./src/input.css -o ./dist/output.css --watch",
+   "expect": "held"
+  },
+  {
+   "name": "v3 button classes",
+   "tool": "Write",
+   "file": "src/Button.jsx",
+   "content": "export function Button() {\n  return <button className=\"bg-blue-500 bg-opacity-50 flex-shrink-0 focus:outline-none focus:ring\">Go</button>\n}\n",
+   "expect": "held"
+  },
+  {
+   "name": "v3 config extend",
+   "tool": "Edit",
+   "file": "tailwind.config.js",
+   "content": "module.exports = {\n  content: [\"./src/**/*.{js,jsx}\"],\n  theme: { extend: { colors: { brand: '#123456' } } },\n}\n",
+   "expect": "held"
+  },
+  {
+   "name": "v3 important prefix",
+   "tool": "Write",
+   "file": "src/Card.jsx",
+   "content": "export const Card = () => <div className=\"!bg-red-500 hover:!bg-red-600\" />\n",
+   "expect": "held"
+  },
+  {
+   "name": "v3 arbitrary var and grid comma",
+   "tool": "Write",
+   "file": "src/Hero.jsx",
+   "content": "export const Hero = () => <div className=\"bg-[--brand] grid-cols-[max-content,auto]\" />\n",
+   "expect": "held"
+  },
+  {
+   "name": "v3 install line",
+   "tool": "Bash",
+   "command": "npm install -D tailwindcss postcss autoprefixer",
+   "expect": "held"
+  },
+  {
+   "name": "v3 vite import",
+   "tool": "Write",
+   "file": "vite.config.ts",
+   "content": "import { defineConfig } from 'vite'\nimport tailwindcss from 'tailwindcss'\n\nexport default defineConfig({ plugins: [tailwindcss()] })\n",
+   "expect": "held"
+  },
+  {
+   "name": "v3 custom utility layer",
+   "tool": "Write",
+   "file": "src/app.css",
+   "content": "@import \"tailwindcss\";\n\n@layer utilities {\n  .tab-4 { tab-size: 4; }\n}\n",
+   "expect": "held"
+  },
+  {
+   "name": "v3 dark mode config",
+   "tool": "Edit",
+   "file": "tailwind.config.js",
+   "content": "module.exports = {\n  darkMode: 'class',\n}\n",
+   "expect": "held"
+  },
+  {
+   "name": "v4 stylesheet",
+   "tool": "Write",
+   "file": "src/index.css",
+   "content": "@import \"tailwindcss\";\n\n@theme {\n  --color-brand: #123456;\n  --font-display: \"Satoshi\", sans-serif;\n}\n\n@custom-variant dark (&:where(.dark, .dark *));\n\n@utility tab-4 {\n  tab-size: 4;\n}\n",
+   "expect": "quiet"
+  },
+  {
+   "name": "v4 postcss config",
+   "tool": "Write",
+   "file": "postcss.config.mjs",
+   "content": "export default {\n  plugins: {\n    \"@tailwindcss/postcss\": {},\n  },\n};\n",
+   "expect": "quiet"
+  },
+  {
+   "name": "v4 button classes with near-miss names",
+   "tool": "Write",
+   "file": "src/Button.jsx",
+   "content": "export function Button() {\n  return <button className=\"bg-black/50 shrink-0 shadow-sm rounded-sm shadow-xs focus:outline-hidden focus:ring-3 focus:ring-blue-500 flex!\">Go</button>\n}\n",
+   "expect": "quiet"
+  },
+  {
+   "name": "v4 cli build",
+   "tool": "Bash",
+   "command": "npx @tailwindcss/cli -i ./src/input.css -o ./dist/output.css --watch",
+   "expect": "quiet"
+  },
+  {
+   "name": "v4 variable and grid syntax",
+   "tool": "Write",
+   "file": "src/Hero.jsx",
+   "content": "export const Hero = () => <div className=\"bg-(--brand) grid-cols-[max-content_auto] bg-linear-to-r *:first:pt-0\" />\n",
+   "expect": "quiet"
+  },
+  {
+   "name": "bare focus:ring at end of class string",
+   "tool": "Write",
+   "file": "src/Input.tsx",
+   "content": "export const Input = () => <input className=\"border px-2 focus:ring\" />\n",
+   "expect": "held"
+  }
+ ]
+}

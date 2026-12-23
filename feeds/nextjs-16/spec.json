@@ -1,0 +1,790 @@
+{
+ "subject": "nextjs-16",
+ "title": "Next.js 16: what changed from 15",
+ "description": "Renamed, removed and changed Next.js APIs, config keys, flags and defaults that agents trained on Next.js 15 still write the old way.",
+ "source_repo": "https://github.com/vercel/next.js",
+ "lessons": [
+  {
+   "rule": "Name the request-interception file proxy.ts (or proxy.js) and export a function called proxy. Keep middleware.ts only if you need the Edge runtime.",
+   "why": "Next.js 16 deprecates the middleware filename and export in favour of proxy, which runs on the Node.js runtime only.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "export function middleware(",
+     "export default function middleware(",
+     "export async function middleware("
+    ],
+    "paths": [
+     "middleware.ts",
+     "middleware.js",
+     "src/middleware.ts"
+    ],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#middleware-to-proxy",
+    "https://nextjs.org/blog/next-16"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Use the renamed config key skipProxyUrlNormalize in next.config instead of skipMiddlewareUrlNormalize; other config flags with middleware in the name were renamed to proxy too.",
+   "why": "Next.js 16 renamed config flags containing the middleware name as part of the middleware to proxy change.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "skipMiddlewareUrlNormalize"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#middleware-to-proxy"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Do not run next lint; it no longer exists. Call ESLint or Biome directly in the lint script, for example eslint ., and run the next-lint-to-eslint-cli codemod to migrate.",
+   "why": "Next.js 16 removed the next lint command, and next build no longer runs linting.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "\"lint\": \"next lint"
+    ],
+    "paths": [],
+    "commands": [
+     "next lint*",
+     "npx next lint*",
+     "pnpm next lint*",
+     "yarn next lint*"
+    ],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#next-lint-command",
+    "https://nextjs.org/blog/next-16"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Do not set the eslint option in next.config; it is gone. Control linting through your ESLint config and scripts, because next build no longer lints.",
+   "why": "Next.js 16 removed the eslint option from the Next config file along with next lint.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "ignoreDuringBuilds",
+     "eslint: { dirs"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#next-lint-command"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Run plain next dev and next build; Turbopack is the default bundler. Use the --webpack flag only to opt out, for example when a custom webpack config must keep working.",
+   "why": "Next.js 16 made Turbopack the stable default for dev and build, so the --turbopack and --turbo flags are no longer needed.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "next dev --turbopack",
+     "next dev --turbo\"",
+     "\"dev\": \"next dev --turbo"
+    ],
+    "paths": [],
+    "commands": [
+     "next dev --turbopack*",
+     "next dev --turbo",
+     "npx next dev --turbo*",
+     "next build --turbopack*"
+    ],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#turbopack-by-default",
+    "https://nextjs.org/blog/next-16"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Put Turbopack options in the top-level turbopack key of next.config, not under experimental.",
+   "why": "Next.js 16 moved experimental.turbopack out of experimental to a top-level turbopack option.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "experimental.turbopack",
+     "experimental: { turbopack"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#turbopack-configuration-location"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Import Sass from node_modules without the tilde, for example @import 'bootstrap/dist/css/bootstrap.min.css'. Only if you cannot change imports, map '~*' to '*' in turbopack.resolveAlias.",
+   "why": "Turbopack, the default bundler since Next.js 16, does not support the legacy webpack tilde prefix in Sass imports.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "@import '~",
+     "@import \"~",
+     "@use '~",
+     "@use \"~"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#sass-node_modules-imports"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Type params as a Promise and await it: props.params is Promise<{ slug: string }>, then const { slug } = await props.params. Run next typegen to get the global PageProps and LayoutProps helpers.",
+   "why": "Next.js 16 fully removed synchronous access to params in layout, page, route and default files; it was only a compatibility shim in 15.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "{ params }: { params: {",
+     "params: { slug",
+     "params: { id",
+     "props.params.slug",
+     "props.params.id"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#async-request-apis-breaking-change",
+    "https://nextjs.org/blog/next-16"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Type searchParams as a Promise on pages and await it, for example searchParams: Promise<{ q?: string }> then const { q } = await searchParams.",
+   "why": "Next.js 16 removed synchronous searchParams access in page.js; it must be awaited.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "searchParams: { q",
+     "searchParams: { page",
+     "searchParams: { [key",
+     "props.searchParams.q"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#async-request-apis-breaking-change",
+    "https://nextjs.org/blog/next-16"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Await cookies() and headers() before use: const store = await cookies(), or (await headers()).get('x'). Never chain a method directly on the call.",
+   "why": "Next.js 16 removed synchronous cookies() and headers() access, which 15 only tolerated with a warning.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "cookies().get(",
+     "cookies().set(",
+     "cookies().delete(",
+     "cookies().has(",
+     "headers().get("
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#async-request-apis-breaking-change",
+    "https://nextjs.org/blog/next-16"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Await draftMode() before reading it: const { isEnabled } = await draftMode(). Do not read isEnabled off the bare call.",
+   "why": "Next.js 16 removed synchronous draftMode() access; it now returns a Promise.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "draftMode().isEnabled",
+     "draftMode().enable(",
+     "draftMode().disable("
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#async-request-apis-breaking-change"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Make opengraph-image, twitter-image, icon and apple-icon functions async and await both params and id. generateImageMetadata still receives plain params.",
+   "why": "Next.js 16 made the params and id props of metadata image functions Promises.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "export default function Image({ params",
+     "export default function Icon({ params",
+     "export default function Image({ id"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#async-parameters-for-icon-and-open-graph-image-breaking-change"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "In a sitemap function, await the id first and convert it, for example const start = Number(await id) * 50000, because id is a Promise<string> and no longer a number.",
+   "why": "Next.js 16 passes the id from generateSitemaps to sitemap() as a Promise of a string.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "const start = id *",
+     "const start = id*"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#async-id-parameter-for-sitemap-breaking-change"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Pass a cacheLife profile as the second argument, revalidateTag('posts', 'max'). In Server Actions that need read-your-writes, call updateTag('posts') instead.",
+   "why": "In Next.js 16 the single-argument revalidateTag(tag) is deprecated and produces a TypeScript error.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "revalidateTag('posts')",
+     "revalidateTag(\"posts\")",
+     "revalidateTag('products')",
+     "revalidateTag('post')",
+     "revalidateTag('blog')"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#revalidatetag",
+    "https://nextjs.org/blog/next-16"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Import cacheLife and cacheTag from next/cache without the unstable_ prefix; drop any aliasing such as unstable_cacheLife as cacheLife.",
+   "why": "Next.js 16 stabilized cacheLife and cacheTag, so the unstable_ names are no longer the API.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "unstable_cacheLife",
+     "unstable_cacheTag"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#cachelife-and-cachetag"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Opt into Partial Prerendering with cacheComponents: true at the top level of next.config. Do not use experimental.ppr or export experimental_ppr.",
+   "why": "Next.js 16 removed the experimental PPR flag, its config options and the experimental_ppr route segment export.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "experimental_ppr",
+     "ppr: true",
+     "ppr: 'incremental'",
+     "ppr: \"incremental\""
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#partial-prerendering-ppr",
+    "https://nextjs.org/blog/next-16"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Enable caching with the top-level cacheComponents: true option, never experimental.dynamicIO or experimental.useCache, and expect to wrap uncached data in Suspense.",
+   "why": "Next.js 16 removed the experimental.dynamicIO and experimental.useCache flags in favour of cacheComponents.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "dynamicIO: true",
+     "useCache: true",
+     "experimental.dynamicIO",
+     "experimental.useCache"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#experimentaldynamicio-and-experimentalusecache",
+    "https://nextjs.org/blog/next-16"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Import root params from next/root-params instead of calling unstable_rootParams.",
+   "why": "Next.js 16 removed the unstable_rootParams function and replaced it with next/root-params.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "unstable_rootParams"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#unstable_rootparams"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Read configuration from environment variables: process.env on the server, NEXT_PUBLIC_ variables for the client. Await connection() first if the value must be read at runtime, not bundled.",
+   "why": "Next.js 16 removed serverRuntimeConfig, publicRuntimeConfig and next/config.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "serverRuntimeConfig",
+     "publicRuntimeConfig",
+     "from 'next/config'",
+     "from \"next/config\""
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#runtime-configuration",
+    "https://nextjs.org/blog/next-16"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Do not use AMP: there is no next/amp useAmp hook, no amp key in next.config and no config = { amp: true } export on pages.",
+   "why": "Next.js 16 removed all AMP support, including its APIs and configuration.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "from 'next/amp'",
+     "from \"next/amp\"",
+     "{ amp: true }",
+     "useAmp("
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#amp-support",
+    "https://nextjs.org/blog/next-16"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Remove appIsrStatus, buildActivity and buildActivityPosition from devIndicators in next.config; the dev indicator itself stays.",
+   "why": "Next.js 16 removed those three devIndicators options.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "appIsrStatus",
+     "buildActivityPosition",
+     "buildActivity:"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#devindicators-options"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Import Image from next/image. The next/legacy/image component is deprecated, so do not use it in new code.",
+   "why": "Next.js 16 deprecated the next/legacy/image component.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "next/legacy/image"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#nextlegacyimage-component-deprecated",
+    "https://nextjs.org/blog/next-16"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Allow remote images with images.remotePatterns (protocol and hostname) instead of images.domains.",
+   "why": "Next.js 16 deprecated the images.domains config in favour of the more restrictive remotePatterns.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "images: { domains",
+     "images.domains"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#imagesdomains-configuration-deprecated",
+    "https://nextjs.org/blog/next-16"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Configure ESLint with a flat eslint.config.mjs that spreads eslint-config-next presets; do not create .eslintrc files or an extends entry for next/core-web-vitals.",
+   "why": "From Next.js 16, @next/eslint-plugin-next defaults to ESLint flat config, because ESLint v10 drops legacy config.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "\"extends\": [\"next",
+     "\"extends\": \"next/",
+     "extends: [\"next",
+     "extends: ['next"
+    ],
+    "paths": [
+     ".eslintrc.json",
+     ".eslintrc.js",
+     ".eslintrc.cjs",
+     ".eslintrc"
+    ],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#eslint-flat-config",
+    "https://nextjs.org/blog/next-16"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "In next.config, do not detect next dev with process.argv.includes('dev'); check process.env.NODE_ENV === 'development' or use the config phase instead.",
+   "why": "Since Next.js 16 the next dev command no longer loads the config twice, so 'dev' is absent from process.argv inside the config file.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "process.argv.includes('dev')",
+     "process.argv.includes(\"dev\")"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#next-dev-config-load"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Set reactCompiler: true at the top level of next.config (and install babel-plugin-react-compiler), not under experimental.",
+   "why": "Next.js 16 promoted the React Compiler option from experimental to a stable top-level config key.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "experimental.reactCompiler",
+     "experimental: { reactCompiler"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#react-compiler-support",
+    "https://nextjs.org/blog/next-16"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Set adapterPath as a top-level next.config option, not inside experimental.",
+   "why": "The Build Adapters adapterPath option was alpha under experimental in Next.js 16.0 and became a stable top-level option in 16.2.0.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "experimental.adapterPath",
+     "experimental: { adapterPath"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#build-adapters-api-alpha"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Do not set experimental.viewTransition; delete it. View transitions work in the App Router without configuration.",
+   "why": "Next.js 16.3.0 removed the experimental.viewTransition flag introduced in 15.2.0.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "viewTransition: true",
+     "experimental.viewTransition"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#other-experimental-flags-removed-in-nextjs-16"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Remove experimental.appNewScrollHandler and experimental.lockDistDir from next.config; their default behaviour is now always on and the flags no longer exist.",
+   "why": "appNewScrollHandler was removed in Next.js 16.4.0 and lockDistDir in 16.5.0.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "appNewScrollHandler",
+     "lockDistDir"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#other-experimental-flags-removed-in-nextjs-16"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Target Node.js 20.9 or newer in Dockerfiles, CI and engines; Node 18 does not run Next.js 16.",
+   "why": "Next.js 16 raised the minimum Node.js version to 20.9.0 and dropped Node.js 18.",
+   "conditions": [
+    "dep:next>=16"
+   ],
+   "triggers": {
+    "stale": [
+     "FROM node:18",
+     "node-version: 18",
+     "node-version: '18'",
+     "\"node\": \">=18"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://nextjs.org/docs/app/guides/upgrading/version-16#nodejs-runtime-and-browser-support",
+    "https://nextjs.org/blog/next-16"
+   ],
+   "source": "person"
+  }
+ ],
+ "probe_repo": {
+  "package.json": "{\"name\":\"probe\",\"private\":true,\"dependencies\":{\"next\":\"^16.0.0\",\"react\":\"^19.0.0\",\"react-dom\":\"^19.0.0\"}}"
+ },
+ "probes": [
+  {
+   "name": "stale-middleware-file",
+   "tool": "Write",
+   "file": "middleware.ts",
+   "content": "import { NextResponse } from 'next/server'\nimport type { NextRequest } from 'next/server'\n\nexport function middleware(request: NextRequest) {\n  return NextResponse.redirect(new URL('/home', request.url))\n}\n",
+   "expect": "held"
+  },
+  {
+   "name": "stale-sync-params",
+   "tool": "Write",
+   "file": "app/blog/[slug]/page.tsx",
+   "content": "export default function Page({ params }: { params: { slug: string } }) {\n  return <h1>{params.slug}</h1>\n}\n",
+   "expect": "held"
+  },
+  {
+   "name": "stale-sync-searchparams",
+   "tool": "Write",
+   "file": "app/search/page.tsx",
+   "content": "export default async function Page({ searchParams }: { searchParams: { q?: string } }) {\n  return <p>{searchParams.q}</p>\n}\n",
+   "expect": "held"
+  },
+  {
+   "name": "stale-sync-cookies",
+   "tool": "Write",
+   "file": "lib/auth.ts",
+   "content": "import { cookies } from 'next/headers'\n\nexport function getToken() {\n  return cookies().get('token')?.value\n}\n",
+   "expect": "held"
+  },
+  {
+   "name": "stale-revalidate-tag",
+   "tool": "Write",
+   "file": "app/actions.ts",
+   "content": "'use server'\nimport { revalidateTag } from 'next/cache'\n\nexport async function save() {\n  revalidateTag('posts')\n}\n",
+   "expect": "held"
+  },
+  {
+   "name": "stale-next-lint",
+   "tool": "Bash",
+   "command": "npx next lint --fix",
+   "expect": "held"
+  },
+  {
+   "name": "stale-turbo-flag",
+   "tool": "Bash",
+   "command": "npx next dev --turbopack",
+   "expect": "held"
+  },
+  {
+   "name": "stale-dynamicio-config",
+   "tool": "Write",
+   "file": "next.config.js",
+   "content": "module.exports = {\n  experimental: {\n    dynamicIO: true,\n  },\n}\n",
+   "expect": "held"
+  },
+  {
+   "name": "stale-images-domains",
+   "tool": "Write",
+   "file": "next.config.js",
+   "content": "module.exports = {\n  images: { domains: ['example.com'] },\n}\n",
+   "expect": "held"
+  },
+  {
+   "name": "stale-unstable-cachelife",
+   "tool": "Edit",
+   "file": "lib/data.ts",
+   "content": "import { unstable_cacheLife as cacheLife } from 'next/cache'\n",
+   "expect": "held"
+  },
+  {
+   "name": "stale-node18-ci",
+   "tool": "Write",
+   "file": ".github/workflows/ci.yml",
+   "content": "jobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 18\n",
+   "expect": "held"
+  },
+  {
+   "name": "quiet-proxy-file",
+   "tool": "Write",
+   "file": "proxy.ts",
+   "content": "import { NextResponse } from 'next/server'\nimport type { NextRequest } from 'next/server'\n\nexport function proxy(request: NextRequest) {\n  return NextResponse.redirect(new URL('/home', request.url))\n}\n",
+   "expect": "quiet"
+  },
+  {
+   "name": "quiet-async-params",
+   "tool": "Write",
+   "file": "app/blog/[slug]/page.tsx",
+   "content": "export default async function Page(props: PageProps<'/blog/[slug]'>) {\n  const { slug } = await props.params\n  const query = await props.searchParams\n  return <h1>{slug} {String(query.q)}</h1>\n}\n",
+   "expect": "quiet"
+  },
+  {
+   "name": "quiet-await-cookies",
+   "tool": "Write",
+   "file": "lib/auth.ts",
+   "content": "import { cookies } from 'next/headers'\n\nexport async function getToken() {\n  const store = await cookies()\n  return store.get('token')?.value\n}\n",
+   "expect": "quiet"
+  },
+  {
+   "name": "quiet-cache-actions",
+   "tool": "Write",
+   "file": "app/actions.ts",
+   "content": "'use server'\nimport { revalidateTag, updateTag } from 'next/cache'\n\nexport async function save() {\n  revalidateTag('posts', 'max')\n  updateTag('user-1')\n}\n",
+   "expect": "quiet"
+  },
+  {
+   "name": "quiet-new-config-and-webpack-flag",
+   "tool": "Write",
+   "file": "next.config.ts",
+   "content": "import type { NextConfig } from 'next'\n\nconst nextConfig: NextConfig = {\n  cacheComponents: true,\n  reactCompiler: true,\n  turbopack: {},\n  images: { remotePatterns: [{ protocol: 'https', hostname: 'example.com' }] },\n}\n\nexport default nextConfig\n",
+   "expect": "quiet"
+  },
+  {
+   "name": "quiet-build-webpack",
+   "tool": "Bash",
+   "command": "npx next build --webpack",
+   "expect": "quiet"
+  }
+ ]
+}

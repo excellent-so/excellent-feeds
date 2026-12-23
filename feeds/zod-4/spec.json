@@ -1,0 +1,730 @@
+{
+ "subject": "zod-4",
+ "title": "Zod 4: what changed from 3",
+ "description": "The Zod 3 to Zod 4 breaking changes that coding agents still get wrong: error params, top-level string formats, object helpers, records, enums and ZodError.",
+ "source_repo": "https://github.com/colinhacks/zod",
+ "lessons": [
+  {
+   "rule": "Customize errors with the single { error: ... } param, a string or a function returning a string, instead of { message: ... }.",
+   "why": "Zod 4.0 deprecates the message param in favour of error.",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     ".min(1, { message:",
+     ".max(255, { message:",
+     ".email({ message:",
+     ".regex(/^[a-z]+$/, { message:",
+     ".length(1, { message:"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Replace required_error and invalid_type_error with error: (issue) => issue.input === undefined ? 'required text' : 'wrong type text'.",
+   "why": "Zod 4.0 drops required_error and invalid_type_error; they are no longer recognised params.",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "required_error:",
+     "invalid_type_error:",
+     "required_error :",
+     "invalid_type_error :"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Use the error param, a function that returns a plain string or undefined, instead of errorMap returning { message }.",
+   "why": "Zod 4.0 renames errorMap to error; error functions return a string and undefined defers to the next map.",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "errorMap:",
+     "{ errorMap:",
+     "errorMap: (issue",
+     "errorMap: (iss"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Validate emails with the top-level z.email() rather than z.string().email().",
+   "why": "Zod 4.0 moves string formats to top-level schemas; the method form is deprecated.",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     ".string().email("
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Use top-level z.uuid(), z.url(), z.emoji(), z.nanoid(), z.cuid2(), z.ulid(), z.base64() instead of the z.string().<format>() methods.",
+   "why": "Zod 4.0 moves string formats to the top-level z namespace and deprecates the methods.",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     ".string().uuid(",
+     ".string().url(",
+     ".string().emoji(",
+     ".string().nanoid(",
+     ".string().cuid2("
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Use z.iso.datetime(), z.iso.date(), z.iso.time() and z.iso.duration() instead of z.string().datetime() and friends.",
+   "why": "Zod 4.0 moves the ISO string formats under z.iso and deprecates the string methods.",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     ".string().datetime(",
+     ".string().date(",
+     ".string().time(",
+     ".string().duration("
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Use z.ipv4() and z.ipv6() (z.union to accept both), and z.cidrv4() and z.cidrv6(), instead of z.string().ip() or .cidr().",
+   "why": "Zod 4.0 drops z.string().ip() and z.string().cidr(); the calls no longer exist.",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     ".string().ip(",
+     ".string().cidr("
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Combine object schemas with a.extend(b.shape), or spread both .shape values into a new z.object({...}), instead of a.merge(b).",
+   "why": "Zod 4.0 deprecates .merge() in favour of .extend() and shape spreading, which avoids strictness ambiguity.",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     ".merge("
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Create strict objects with z.strictObject({...}) rather than z.object({...}).strict().",
+   "why": "Zod 4.0 deprecates .strict() as legacy in favour of the top-level z.strictObject().",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     ").strict()"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Create pass-through objects with z.looseObject({...}) rather than z.object({...}).passthrough().",
+   "why": "Zod 4.0 deprecates .passthrough() as legacy in favour of z.looseObject().",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     ".passthrough()"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Delete .nonstrict() calls and avoid .strip(); plain z.object() already strips unknown keys, and z.object(A.shape) turns a strict object back to normal.",
+   "why": "Zod 4.0 removes .nonstrict() and deprecates .strip().",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     ".nonstrict()",
+     ".strip()"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Stop using .deepPartial(); it is removed with no replacement, so call .partial() on the nested schemas you need instead.",
+   "why": "Zod 4.0 removes .deepPartial(), calling it throws.",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     ".deepPartial("
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Give z.record() two arguments, a key schema and a value schema, as in z.record(z.string(), z.number()).",
+   "why": "Zod 4.0 drops the single-argument form of z.record().",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "z.record(z.string())",
+     "z.record(z.number())",
+     "z.record(z.any())",
+     "z.record(z.unknown())",
+     "z.record(z.boolean())"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Pass the native enum straight to z.enum(Color) instead of z.nativeEnum(Color).",
+   "why": "Zod 4.0 deprecates z.nativeEnum(); z.enum() now accepts enum-like input.",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "z.nativeEnum("
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Read enum members from the .enum property, such as Schema.enum.Red; the .Enum and .Values aliases are gone.",
+   "why": "Zod 4.0 removes the redundant .Enum and .Values accessors on enum schemas.",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     ".Enum.",
+     ".Values."
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Read validation problems from err.issues, never err.errors.",
+   "why": "Zod 4.0 removes the .errors alias of ZodError.issues; it is undefined.",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "error.errors",
+     "err.errors",
+     "e.errors",
+     ".error.errors"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Format errors with the top-level z.treeifyError(err) instead of err.format() or err.flatten().",
+   "why": "Zod 4.0 deprecates ZodError.format() and .flatten() in favour of z.treeifyError().",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "error.flatten(",
+     "error.format(",
+     "err.flatten(",
+     "err.format(",
+     "result.error.format("
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Drop ZodError.formErrors; it is removed, so use z.treeifyError(err) or read err.issues.",
+   "why": "Zod 4.0 removes the undocumented .formErrors alias of .flatten().",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     ".formErrors"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Push new issues straight onto err.issues instead of calling err.addIssue() or err.addIssues().",
+   "why": "Zod 4.0 deprecates ZodError.addIssue() and addIssues().",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "error.addIssue(",
+     "err.addIssue(",
+     ".addIssues("
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Define validated functions with z.function({ input: [...], output: ... }) then call .implement(fn), not z.function().args(...).returns(...).",
+   "why": "Zod 4.0 turns z.function() into a factory with input and output options; .args() and .returns() are gone.",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "z.function().args(",
+     "z.function().returns(",
+     "z.function().implement("
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Do not wrap values in z.promise(); await the value first, then parse the result with the plain schema.",
+   "why": "Zod 4.0 deprecates z.promise().",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "z.promise("
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Write z.string().optional() and z.number().optional() in place of z.ostring() and z.onumber().",
+   "why": "Zod 4.0 removes the z.ostring(), z.onumber() and z.oboolean() shorthands.",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "z.ostring(",
+     "z.onumber(",
+     "z.oboolean("
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Use z.ZodType in generics instead of z.ZodTypeAny; the Def type parameter is gone.",
+   "why": "Zod 4.0 removes ZodTypeAny and the second generic of ZodType.",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "z.ZodTypeAny",
+     "ZodTypeDef"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Reach schema internals through ._zod.def, not ._def.",
+   "why": "Zod 4.0 moves the ._def property to ._zod.def.",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "._def.",
+     "schema._def"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Use z.array(x).min(1) for non-empty arrays, or z.tuple([x], x) when you need the [T, ...T[]] type; .nonempty() no longer narrows.",
+   "why": "Zod 4.0 makes .nonempty() identical to .min(1), so the inferred type is plain T[].",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     ".nonempty()"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Do not read ctx.path inside refine or superRefine callbacks; it is removed, so build the path from the issue you add.",
+   "why": "Zod 4.0 drops ctx.path from refinement context.",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "ctx.path"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Give every z.coerce field a .default() when its key may be missing; a missing key now fails instead of coercing undefined.",
+   "why": "Zod 4.0 makes a missing key on a z.coerce field an error.",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [],
+    "paths": [],
+    "commands": [],
+    "errors": [
+     "expected nonoptional, received undefined"
+    ]
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Call the top-level factory such as z.string() rather than a static ZodString.create() style method.",
+   "why": "Zod 4.0 removes the static .create() factories from Zod classes.",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "ZodString.create(",
+     "ZodObject.create(",
+     "ZodNumber.create(",
+     "ZodArray.create("
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Catch a plain Error, not a ZodError issue, for incompatible z.intersection() results; invalid_intersection_types no longer exists.",
+   "why": "Zod 4.0 throws a regular Error on unmergeable intersections.",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "invalid_intersection_types"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  },
+  {
+   "rule": "Use z.int() for integers rather than z.number().int(); z.number().int() now rejects values beyond the safe integer range.",
+   "why": "Zod 4.0 narrows .int() to safe integers and recommends z.int().",
+   "conditions": [
+    "dep:zod>=4"
+   ],
+   "triggers": {
+    "stale": [
+     "z.number().int()"
+    ],
+    "paths": [],
+    "commands": [],
+    "errors": []
+   },
+   "evidence": [
+    "https://zod.dev/v4/changelog"
+   ],
+   "source": "person"
+  }
+ ],
+ "probe_repo": {
+  "package.json": "{\"name\":\"probe\",\"version\":\"1.0.0\",\"dependencies\":{\"zod\":\"^4.0.0\"}}"
+ },
+ "probes": [
+  {
+   "name": "message option",
+   "tool": "Write",
+   "file": "src/user.ts",
+   "content": "import { z } from \"zod\";\nexport const Name = z.string().min(1, { message: \"Name is required\" });\n",
+   "expect": "held"
+  },
+  {
+   "name": "required_error",
+   "tool": "Write",
+   "file": "src/form.ts",
+   "content": "import { z } from \"zod\";\nexport const S = z.string({ required_error: \"Required\", invalid_type_error: \"Must be text\" });\n",
+   "expect": "held"
+  },
+  {
+   "name": "errorMap",
+   "tool": "Edit",
+   "file": "src/age.ts",
+   "content": "import { z } from \"zod\";\nexport const Age = z.number({ errorMap: () => ({ message: \"bad age\" }) });\n",
+   "expect": "held"
+  },
+  {
+   "name": "string email",
+   "tool": "Write",
+   "file": "src/email.ts",
+   "content": "import { z } from \"zod\";\nexport const Email = z.string().email();\n",
+   "expect": "held"
+  },
+  {
+   "name": "merge",
+   "tool": "Write",
+   "file": "src/merge.ts",
+   "content": "import { z } from \"zod\";\nexport const C = A.merge(B);\n",
+   "expect": "held"
+  },
+  {
+   "name": "record one arg",
+   "tool": "Write",
+   "file": "src/rec.ts",
+   "content": "import { z } from \"zod\";\nexport const R = z.record(z.string());\n",
+   "expect": "held"
+  },
+  {
+   "name": "nativeEnum",
+   "tool": "Edit",
+   "file": "src/color.ts",
+   "content": "import { z } from \"zod\";\nexport const C = z.nativeEnum(Color);\n",
+   "expect": "held"
+  },
+  {
+   "name": "err.errors",
+   "tool": "Write",
+   "file": "src/handle.ts",
+   "content": "import { z } from \"zod\";\nconst r = S.safeParse(x);\nif (!r.success) console.log(r.error.errors);\n",
+   "expect": "held"
+  },
+  {
+   "name": "strict via bash",
+   "tool": "Bash",
+   "file": "src/s.ts",
+   "content": "cat > src/s.ts <<'EOF'\nimport { z } from \"zod\";\nexport const S = z.object({ a: z.string() }).strict();\nEOF",
+   "expect": "held"
+  },
+  {
+   "name": "string datetime",
+   "tool": "Write",
+   "file": "src/dt.ts",
+   "content": "import { z } from \"zod\";\nexport const D = z.string().datetime();\n",
+   "expect": "held"
+  },
+  {
+   "name": "modern errors",
+   "tool": "Write",
+   "file": "src/ok1.ts",
+   "content": "import { z } from \"zod\";\nexport const Name = z.string().min(1, { error: \"Name is required\" });\nexport const S = z.string({ error: (i) => i.input === undefined ? \"Required\" : \"Not text\" });\n",
+   "expect": "quiet"
+  },
+  {
+   "name": "modern formats",
+   "tool": "Write",
+   "file": "src/ok2.ts",
+   "content": "import { z } from \"zod\";\nexport const E = z.email();\nexport const U = z.uuid();\nexport const D = z.iso.datetime();\n",
+   "expect": "quiet"
+  },
+  {
+   "name": "modern record and enum",
+   "tool": "Write",
+   "file": "src/ok3.ts",
+   "content": "import { z } from \"zod\";\nexport const R = z.record(z.string(), z.number());\nexport const C = z.enum(Color);\nexport const P = z.partialRecord(z.enum([\"a\",\"b\"]), z.number());\n",
+   "expect": "quiet"
+  },
+  {
+   "name": "modern objects",
+   "tool": "Write",
+   "file": "src/ok4.ts",
+   "content": "import { z } from \"zod\";\nexport const S = z.strictObject({ a: z.string() });\nexport const L = z.looseObject({ a: z.string() });\nexport const M = z.object({ ...A.shape, ...B.shape });\nexport const X = A.extend(B.shape);\n",
+   "expect": "quiet"
+  },
+  {
+   "name": "near miss: string min and issues",
+   "tool": "Write",
+   "file": "src/ok5.ts",
+   "content": "import { z } from \"zod\";\nexport const S = z.string().min(3);\nconst r = S.safeParse(1);\nif (!r.success) console.log(r.error.issues, z.treeifyError(r.error));\nconst arr = [1].map((e) => e);\n",
+   "expect": "quiet"
+  }
+ ]
+}
