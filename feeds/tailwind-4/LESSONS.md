@@ -22,9 +22,9 @@ Setup, config, utility and syntax changes that trip up agents writing Tailwind C
    Stale: `\bfocus:ring\b`, `"ring ring-`, ` ring ring-`. Source: https://tailwindcss.com/docs/upgrade-guide#default-ring-width-and-color
 10. **Set translucency with opacity modifiers such as bg-black/50 or text-white/75 instead of the bg-opacity-*, text-opacity-* and similar utilities.** Tailwind 4.0 deleted the *-opacity-* utilities that v3 had deprecated, so the classes no longer generate any CSS.  
    Stale: `bg-opacity-`, `text-opacity-`, `border-opacity-`, `divide-opacity-`, `ring-opacity-`. Source: https://tailwindcss.com/docs/upgrade-guide#removed-deprecated-utilities
-11. **Use shrink-* and grow-* for flex sizing; flex-shrink-* and flex-grow-* are gone.** Tailwind 4.0 removed the long-deprecated flex-shrink-* and flex-grow-* utilities in favor of shrink-* and grow-*.  
+11. **Write shrink-* and grow-* for flex sizing. The old flex-shrink-* and flex-grow-* still work in Tailwind 4 but are no longer documented.** The upgrade guide lists flex-shrink-* and flex-grow-* as removed, but Tailwind 4.0.0 kept them as legacy names.  
    Stale: `flex-shrink-`, `flex-grow-`. Source: https://tailwindcss.com/docs/upgrade-guide#removed-deprecated-utilities
-12. **Write text-ellipsis, box-decoration-slice and box-decoration-clone; overflow-ellipsis, decoration-slice and decoration-clone no longer exist.** Tailwind 4.0 dropped these deprecated aliases and keeps only the text-ellipsis and box-decoration-* names.  
+12. **Write text-ellipsis, box-decoration-slice and box-decoration-clone. The old overflow-ellipsis, decoration-slice and decoration-clone still work but are no longer documented.** The upgrade guide lists overflow-ellipsis, decoration-slice and decoration-clone as removed, but Tailwind 4.0.0 kept them as legacy names.  
    Stale: `overflow-ellipsis`, `"decoration-slice`, `"decoration-clone`. Source: https://tailwindcss.com/docs/upgrade-guide#removed-deprecated-utilities
 13. **Mark a utility important by putting ! at the end of the class, such as flex! or hover:bg-red-600!, not at the start.** Tailwind 4.0 moved the important modifier to the end of the class name and deprecated the leading form.  
    Stale: `hover:!`, `focus:!`, `md:!`, `"!bg-`. Source: https://tailwindcss.com/docs/upgrade-guide#the-important-modifier

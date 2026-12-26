@@ -234,8 +234,8 @@
    "source": "person"
   },
   {
-   "rule": "Use shrink-* and grow-* for flex sizing; flex-shrink-* and flex-grow-* are gone.",
-   "why": "Tailwind 4.0 removed the long-deprecated flex-shrink-* and flex-grow-* utilities in favor of shrink-* and grow-*.",
+   "rule": "Write shrink-* and grow-* for flex sizing. The old flex-shrink-* and flex-grow-* still work in Tailwind 4 but are no longer documented.",
+   "why": "The upgrade guide lists flex-shrink-* and flex-grow-* as removed, but Tailwind 4.0.0 kept them as legacy names.",
    "conditions": [
     "dep:tailwindcss>=4"
    ],
@@ -254,8 +254,8 @@
    "source": "person"
   },
   {
-   "rule": "Write text-ellipsis, box-decoration-slice and box-decoration-clone; overflow-ellipsis, decoration-slice and decoration-clone no longer exist.",
-   "why": "Tailwind 4.0 dropped these deprecated aliases and keeps only the text-ellipsis and box-decoration-* names.",
+   "rule": "Write text-ellipsis, box-decoration-slice and box-decoration-clone. The old overflow-ellipsis, decoration-slice and decoration-clone still work but are no longer documented.",
+   "why": "The upgrade guide lists overflow-ellipsis, decoration-slice and decoration-clone as removed, but Tailwind 4.0.0 kept them as legacy names.",
    "conditions": [
     "dep:tailwindcss>=4"
    ],
